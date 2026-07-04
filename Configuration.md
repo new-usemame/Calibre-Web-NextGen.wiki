@@ -89,8 +89,6 @@ Behind multiple proxies (e.g. Cloudflare Tunnel then nginx then CWA), set the pr
 
 Without this, CWA may see different client IPs across requests and trigger Session Protection warnings, forcing re-login on every page load. Default is `1`.
 
-A complete nginx reference snippet lives at [examples/nginx-reverse-proxy.conf](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/examples/nginx-reverse-proxy.conf). If you're proxying a Kobo, also read the buffer-size note in **[[Kobo Sync]]** — nginx's defaults are too small for Kobo's sync headers and silently drop the response.
-
 ---
 
 ## Hardcover metadata provider

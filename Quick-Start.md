@@ -2,7 +2,7 @@
 
 The fastest path to a running library. For a fully-documented compose file and per-platform (Synology, Unraid, Portainer, TrueNAS) guides, see **[[Installation]]**.
 
-**Requirements:** Docker and Docker Compose.
+Requirements: Docker and Docker Compose.
 
 1. Make a folder for your library:
 

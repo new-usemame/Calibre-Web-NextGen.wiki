@@ -28,9 +28,9 @@ Library, settings, users, OAuth tokens, and KOReader sync state are preserved. S
 
 - **Bug?** [File it here.](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=bug_report.md)
 - **Feature idea?** [Open a request.](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=feature_request.md) Anything goes, no checklist required — even half-formed ideas are welcome and help prioritize what to look at next.
-- **New here?** Start with the **[[Quick Start]]**.
+- **New here?** See [Quick start](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Quick-Start) below.
 - **Want to back the work?** [**Subscribe monthly on Ko-fi**](https://ko-fi.com/calibrewebnextgen) — recurring support funds ongoing development. One-time tips welcome too.
-- **Setting up with an AI assistant** (Claude, ChatGPT, etc.)? Point it at [AI_README.md](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/AI_README.md) — a setup guide written for the assistant to follow, verify, and hand back to you working.
+- **Setting up with an AI assistant** (Claude, ChatGPT, etc.)? Point it at [`AI_README.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/AI_README.md) — a setup guide written for the assistant to follow, verify, and hand back to you working.
 
 ---
 
@@ -44,7 +44,7 @@ The data format and configuration are byte-compatible with upstream, so swapping
 
 ## What's included
 
-Everything CWA has, plus the patches in [CHANGES-vs-upstream.md](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CHANGES-vs-upstream.md). A representative slice of fixes that are in this build but not in `crocodilestick/calibre-web-automated:latest`:
+Everything CWA has, plus the patches in [`CHANGES-vs-upstream.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CHANGES-vs-upstream.md). A representative slice of fixes that are in this build but not in `crocodilestick/calibre-web-automated:latest`:
 
 - Cover saves from Hardcover, Google Books, iTunes, and Open Library (was returning "not a valid image" since 4.0.6).
 - Metadata search and the book-delete button on Safari.

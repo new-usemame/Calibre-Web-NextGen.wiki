@@ -100,22 +100,4 @@ services:
 
 > Don't nest the binds. All three should be separate top-level folders. Putting `ingest` inside `library` produces recursive ingest behavior.
 
----
-
-## Running with Podman
-
-Calibre-Web-NextGen is a standard OCI image, so it runs under Podman too — same image, no separate build:
-
-```bash
-podman run -d --name calibre-web \
-  -e PUID=1000 -e PGID=1000 -e TZ=America/New_York \
-  -p 8083:8083 \
-  -v /path/to/config:/config \
-  -v /path/to/library:/calibre-library \
-  -v /path/to/ingest:/cwa-book-ingest \
-  ghcr.io/new-usemame/calibre-web-nextgen:latest
-```
-
-Rootless Podman remaps user IDs, so if the container can't write to your volumes, add `--userns=keep-id` (or run it rootful). Podman also has native automatic updates (`podman auto-update`) with rollback — a step-by-step guide is coming once we've verified it against this image.
-
 **Next:** **[[First Run]]** → **[[Updating]]**.

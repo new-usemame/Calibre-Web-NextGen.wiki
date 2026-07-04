@@ -5,7 +5,7 @@
 - **Pull requests:** welcome. The merge bar is "doesn't break anything that currently works." Changes touching auth, schema, or dependencies get a closer review. Backports keep the original author's handle in the commit message.
 - **CWA PR authors with stalled work upstream:** if you'd like your PR shipped here too, open an issue or send the PR our way.
 
-Governance: [GOVERNANCE.md](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/GOVERNANCE.md). Contributing details: [CONTRIBUTING.md](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CONTRIBUTING.md).
+Governance: [`GOVERNANCE.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/GOVERNANCE.md). Contributing details: [`CONTRIBUTING.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CONTRIBUTING.md).
 
 ---
 
@@ -25,6 +25,10 @@ Built on:
 - **Calibre-Web** ([@janeczku](https://github.com/janeczku) and contributors) — the web UI underneath CWA.
 - **Calibre** ([@kovidgoyal](https://github.com/kovidgoyal)) — the library underneath all of it.
 
-Every backported patch is credited to its original author by GitHub handle in the commit message and in [CHANGES-vs-upstream.md](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CHANGES-vs-upstream.md).
+Every backported patch is credited to its original author by GitHub handle in the commit message and in [`CHANGES-vs-upstream.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CHANGES-vs-upstream.md).
 
 If this build is useful to you, you can support its development on [Ko-fi](https://ko-fi.com/calibrewebnextgen). To support the upstream project it builds on, [@crocodilestick has a Ko-fi](https://ko-fi.com/crocodilestick) too.
+
+---
+
+*License: GPL-3.0-or-later. See [`LICENSE`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/LICENSE).*
