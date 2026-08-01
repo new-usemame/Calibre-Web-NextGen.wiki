@@ -5,6 +5,7 @@ Reading-sync setups have their own pages: **[[KOReader Sync]]** and **[[Kobo Syn
 - [Network shares (NFS, SMB, ZFS)](#network-shares-nfs-smb-zfs)
 - [Calibre desktop coexistence](#calibre-desktop-coexistence)
 - [Calibre plugins (DeDRM and others)](#calibre-plugins-dedrm-and-others)
+- [Reverse proxy with a prefix](#reverse-proxy-with-a-prefix)
 - [Reverse proxy / Cloudflare Tunnel](#reverse-proxy--cloudflare-tunnel)
 - [Hardcover metadata provider](#hardcover-metadata-provider)
 
@@ -76,6 +77,49 @@ docker exec -e HOME=/config calibre-web /app/calibre/calibre-customize -a "/conf
 ```
 
 The feature is off by default because it runs third-party plugin code inside your container — only install plugins you trust, from their official release pages. Which plugins are appropriate to use is your call.
+
+---
+
+## Reverse proxy with a prefix
+
+To deploy CWA behind a reverse proxy, configure your reverse proxy to forward
+requests to the CWA service and handle the path prefix (e.g. `/cwa/`). For
+instance, with Nginx:
+
+```
+location /cwa/ {
+    proxy_pass http://calibre-web-automated:8083/;
+
+    proxy_set_header Host              $http_host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+The trailing slash on `proxy_pass` matters: it strips `/cwa/` before the request
+reaches CWA. The headers are written out rather than pulled in with
+`include proxy_params;` because that file ships with Debian and Ubuntu's nginx
+package only — the official `nginx` Docker images don't have it, and nginx
+refuses to start when the include is missing.
+
+You must also configure the application with the external URL prefix by setting
+the following environment variable in your Docker compose file:
+
+```yaml
+environment:
+  - PROXY_SCRIPT_NAME=/cwa
+```
+
+Leave the trailing slash off `PROXY_SCRIPT_NAME` — CWA joins it to each path
+directly, so `/cwa/` would generate doubled-slash URLs.
+
+This ensures that CWA correctly generates URLs when it is served from the
+prefix path instead of the web server root.
+
+For TLS, upload limits, and the larger proxy buffers Kobo sync needs, see
+[`examples/nginx-reverse-proxy.conf`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/examples/nginx-reverse-proxy.conf) — the
+settings there apply to a prefixed deployment too.
 
 ---
 
