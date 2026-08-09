@@ -5,8 +5,8 @@ Reading-sync setups have their own pages: **[[KOReader Sync]]** and **[[Kobo Syn
 - [Network shares (NFS, SMB, ZFS)](#network-shares-nfs-smb-zfs)
 - [Calibre desktop coexistence](#calibre-desktop-coexistence)
 - [Calibre plugins (DeDRM and others)](#calibre-plugins-dedrm-and-others)
-- [Reverse proxy with a prefix](#reverse-proxy-with-a-prefix)
 - [Reverse proxy / Cloudflare Tunnel](#reverse-proxy--cloudflare-tunnel)
+- [Reverse proxy with a prefix](#reverse-proxy-with-a-prefix)
 - [Hardcover metadata provider](#hardcover-metadata-provider)
 
 ---
@@ -80,6 +80,18 @@ The feature is off by default because it runs third-party plugin code inside you
 
 ---
 
+## Reverse proxy / Cloudflare Tunnel
+
+Behind multiple proxies (e.g. Cloudflare Tunnel then nginx then CWA), set the proxy count:
+
+```yaml
+- TRUSTED_PROXY_COUNT=2
+```
+
+Without this, CWA may see different client IPs across requests and trigger Session Protection warnings, forcing re-login on every page load. Default is `1`.
+
+---
+
 ## Reverse proxy with a prefix
 
 To deploy CWA behind a reverse proxy, configure your reverse proxy to forward
@@ -120,18 +132,6 @@ prefix path instead of the web server root.
 For TLS, upload limits, and the larger proxy buffers Kobo sync needs, see
 [`examples/nginx-reverse-proxy.conf`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/examples/nginx-reverse-proxy.conf) — the
 settings there apply to a prefixed deployment too.
-
----
-
-## Reverse proxy / Cloudflare Tunnel
-
-Behind multiple proxies (e.g. Cloudflare Tunnel then nginx then CWA), set the proxy count:
-
-```yaml
-- TRUSTED_PROXY_COUNT=2
-```
-
-Without this, CWA may see different client IPs across requests and trigger Session Protection warnings, forcing re-login on every page load. Default is `1`.
 
 ---
 
