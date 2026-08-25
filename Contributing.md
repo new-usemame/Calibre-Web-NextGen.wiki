@@ -15,9 +15,9 @@ Governance: [`GOVERNANCE.md`](https://github.com/new-usemame/Calibre-Web-NextGen
 Since May 2026: **188 releases, 673 merged pull requests, 262 issues closed, and 155 contributors credited by name.**
 <!-- funding-stats:end -->
 
-This build exists because the project it's based on stopped cutting releases in February with a
-queue of community pull requests still sitting in it — real bug fixes, written by real people,
-that weren't going to reach anybody. Shipping them turned out to be a full-time habit.
+This build exists to ship community bug fixes on a fast, regular release cadence — real fixes,
+written by real people, packaged so they reach users quickly. It complements the upstream
+projects it builds on, and their maintainers have our respect and our credits below.
 
 **Nothing here is paywalled and nothing ever will be.** No sponsor-only features, no private
 Discord, no early access, no "pro" tier. Every line is GPL-3.0 and free whether you contribute
@@ -38,6 +38,22 @@ The most useful thing you can do costs nothing: [file a bug](https://github.com/
 The interface ships with a wide set of locales. Completion is auto-refreshed on every push to `main`, so the live status table (with per-language completion percentages) lives in the [README](https://github.com/new-usemame/Calibre-Web-NextGen#translations) rather than here, where it would drift.
 
 To contribute a translation, edit the `.po` file under [cps/translations/](https://github.com/new-usemame/Calibre-Web-NextGen/tree/main/cps/translations) for your language and open a PR.
+
+---
+
+## How AI is used
+
+The codebase itself is Calibre-Web and Calibre-Web-Automated — written over many years by their
+human maintainers and contributors, who are credited in [Credits](#credits). What this fork adds
+on top — its own fixes, their regression tests, the changelog and most issue replies — is largely
+produced by an AI assistant working from a written brief, with human review gates: merges require
+CI plus a regression test verified to fail without the fix, and anything adding a dependency,
+changing a licence or introducing an external URL is decided by a person.
+
+**The shipped application itself contains no AI:** no model dependency, no inference call, no
+telemetry, and your library is not sent anywhere.
+
+[**Read the full disclosure →**](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/AI-USAGE.md)
 
 ---
 
