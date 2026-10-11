@@ -14,6 +14,8 @@ For matching OPDS filenames across devices, enable Use server filenames in KORea
 
 Administrators can change that name through the OPDS download filename template preference. For fields, examples, and device limits, see [OPDS download filenames](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/opds-filename-template.md). A blank preference keeps the existing naming behavior.
 
+For books emailed to a reader, **eReader attachment filename template** in the administrator's email settings controls the outgoing attachment name, including series and series numbers. See [Names for emailed book attachments](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/send-filename-template.md) for examples.
+
 ---
 
 See also **[[Kobo Sync]]** for reading on a Kobo e-reader.
