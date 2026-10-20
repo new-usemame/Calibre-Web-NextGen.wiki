@@ -7,57 +7,95 @@
 [![Open issues](https://img.shields.io/github/issues/new-usemame/Calibre-Web-NextGen)](https://github.com/new-usemame/Calibre-Web-NextGen/issues)
 [![Sponsor](https://img.shields.io/badge/Sponsor-nothing%20paywalled-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/new-usemame)
 
+Calibre-Web-NextGen (CWNG) is a self-hosted ebook library you use from a browser, an e-reader or any OPDS app. It's built on [Calibre-Web-Automated](https://github.com/crocodilestick/Calibre-Web-Automated) (CWA) and works as a drop-in replacement for its Docker image. Community fixes and new features ship in frequent releases.
+
 ---
 
 ## Switch from upstream CWA
+
+Change one line in your compose file:
 
 ```diff
 - image: crocodilestick/calibre-web-automated:latest
 + image: ghcr.io/new-usemame/calibre-web-nextgen:latest
 ```
 
+Then pull and recreate the container:
+
 ```bash
 docker compose pull && docker compose up -d
 ```
 
-Library, settings, users, OAuth tokens, and KOReader sync state are preserved. Switching back is the reverse one-line change.
+Your library, settings, users, OAuth tokens and KOReader sync state live in your volumes and carry over. To switch back, reverse the line.
 
-> **Not using a terminal?** If you run Docker through a NAS or a GUI, follow a step-by-step guide instead — they cover both a fresh install and switching from CWA, with the exact buttons for your platform: **[Synology](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/synology.md) · [Unraid](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/unraid.md) · [Portainer](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/portainer.md) · [TrueNAS SCALE](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/truenas.md) · [all guides](https://github.com/new-usemame/Calibre-Web-NextGen/tree/main/docs/install)**. Configuration not matching? [Open an issue](https://github.com/new-usemame/Calibre-Web-NextGen/issues) or [ask on Discord](https://discord.gg/B8NXZmcp32) and we'll walk you through it.
+Run Docker from a NAS or a web UI instead of a terminal? Follow the step-by-step guide for your platform. Each one covers a fresh install and a switch from CWA, button by button: [Synology](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/synology.md) · [Unraid](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/unraid.md) · [Portainer](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/portainer.md) · [TrueNAS SCALE](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/install/truenas.md) · [all guides](https://github.com/new-usemame/Calibre-Web-NextGen/tree/main/docs/install). If your screens don't match, [open an issue](https://github.com/new-usemame/Calibre-Web-NextGen/issues) or [ask on Discord](https://discord.gg/B8NXZmcp32).
 
-- **Bug?** [File it here.](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=bug_report.md)
-- **Feature idea?** [Open a request.](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=feature_request.md) Anything goes, no checklist required — even half-formed ideas are welcome and help prioritize what to look at next.
-- **New here?** See [Quick start](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Quick-Start) below.
-- **Want to back the work?** [**Sponsor on GitHub**](https://github.com/sponsors/new-usemame) — no rewards, no paywalled features, one-time or monthly. [Here's what it actually pays for.](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Contributing#supporting-the-project)
-- **Setting up with an AI assistant** (Claude, ChatGPT, etc.)? Point it at [`AI_README.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/AI_README.md) — a setup guide written for the assistant to follow, verify, and hand back to you working.
-- **Wondering how AI is used here?** [How AI is used](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Contributing#how-ai-is-used) — used heavily to develop this fork, not at all in the software you run, and what gates it.
+- New install? Start with the [Quick start](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Quick-Start).
+- Found a bug? [File it here](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=bug_report.md).
+- Have an idea, even a half-formed one? [Open a feature request](https://github.com/new-usemame/Calibre-Web-NextGen/issues/new?template=feature_request.md). No checklist required.
+- Setting up with an AI assistant? Point it at [`AI_README.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/AI_README.md), a guide written for the assistant to follow, verify and hand back to you working.
+- AI does much of the development work on this fork and none of the work in the app you run. [How AI is used](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Contributing#how-ai-is-used) explains the review gates.
+- Want to back the work? [Sponsor on GitHub](https://github.com/sponsors/new-usemame), one-time or monthly. Nothing is paywalled.
 
 ---
 
 ## Why this fork exists
 
-CWA has an open PR queue with community-submitted bug fixes that aren't in the latest published image. This build picks the safe ones, ships them in regular releases, and adds fresh fixes for high-impact bugs that don't have an upstream PR yet. Feature work happens here too, driven by what users ask for in the issue tracker.
+The goal is to get fixes to users quickly. Community pull requests, including ones waiting in CWA's queue, are reviewed and merged here, and bugs reported here get fixed whether or not someone has sent a patch. Feature work follows what people ask for in the issue tracker, and all of it ships in regular releases.
 
-The data format and configuration are byte-compatible with upstream, so swapping images is reversible and migrations aren't needed in either direction.
+The data format and configuration match upstream CWA, so switching images is reversible and needs no migration in either direction.
 
 ---
 
 ## What's included
 
-Everything CWA has, plus the patches in [`CHANGES-vs-upstream.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CHANGES-vs-upstream.md). A representative slice of fixes that are in this build but not in `crocodilestick/calibre-web-automated:latest`:
+CWNG is built on CWA and adds the changes listed in [`CHANGES-vs-upstream.md`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/CHANGES-vs-upstream.md). Some you'll notice:
 
-- Cover saves from Hardcover, Google Books, iTunes, and Open Library (was returning "not a valid image" since 4.0.6).
-- Metadata search and the book-delete button on Safari.
-- Generate Kobo Auth Token (was returning a blank page).
-- Kobo bookmark sync no longer crashes when the client omits `Location`.
-- Auth check added to 14 admin routes (`cwa_logs`, `convert`, `epub_fixer`, and others) that previously didn't require admin.
-- Cover-enforcer shell-injection on filenames containing quotes.
-- Reverse proxy: user-profile saves honor the path prefix.
-- Docker healthcheck follows the `/ → /login` 302 instead of failing on it.
-- `.cbr` and `.cbz` use IANA-registered mimetypes in OPDS feeds.
-- Higher-resolution covers from Google Books, Amazon, and an iTunes-backed fallback for high-DPI e-readers (Libra Color, etc.).
-- Translation PRs merged: ja, fr, cs, hu, zh_Hans, zh_Hant, and others.
+- A redesigned interface, the New UI, with the Classic interface still available.
+- On a Kindle or any e-reader running KOReader, the plugin opens on your library's covers, downloads a book when you tap it, and syncs position, read status and highlights back. See [Your library on a Kindle](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/koreader-kindle.md).
+- Kobo sync of the shelves you choose, which appear on the device as collections. See [Choosing which books go to your Kobo](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/kobo-shelves.md).
+- [Reading status](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/reading-status.md), [ratings](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/personal-book-ratings.md) and [private reviews](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/private-book-reviews.md) kept per account.
+- Sharper covers for high-DPI e-readers, a [cover designer](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/cover-designer.md) for books that have none, and [ISBN lookup inside book files](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/file-isbn.md).
+- [Book sources (Beta)](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/book-sources.md): request books from OPDS catalogs and Newznab/Torznab indexers and have them imported through the normal ingest. New UI only, off by default.
+- A Docker healthcheck that also fails when the library database, the ingest service or the metadata-change service is down.
+- An update helper in the app that gives the exact update command for your setup.
 
-See **[[Differences from Upstream]]** for the full behavior table.
+See **[[Differences from Upstream]]** for what still behaves differently from CWA.
+
+---
+
+## Progress tracker
+
+<!-- progress-tracker:start (regenerate with scripts/progress_tracker.py; do not hand-edit) -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-throughput-dark.svg">
+  <img alt="Pull request throughput: 42 open, 1,761 closed since May 2026." src="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-throughput-light.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-outcomes-dark.svg">
+  <img alt="Fix outcomes by week: 250 happy, 79 not fixed, 428 no reply." src="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-outcomes-light.svg" width="100%">
+</picture>
+
+On October 20, 2026, 42 pull requests were open and 1,761 closed, 1,620 of them merged. Of 757 fixes delivered to a person, 33% heard back happy, 10% not fixed and 57% got no reply. When someone did answer, the answer was happy 76% of the time.
+
+A fix is one moment someone was told their problem was dealt with: a fix PR merged for their issue, their issue closed as done, their own PR merged or closed, or our note on an upstream CWA or Calibre-Web thread pointing them to a fix here. Happy means they then said it works or were content with it. Not fixed means they reopened it, said it is still broken in whole or part, or were unhappy with how it went, and every close in a close-and-reopen cycle counts. No reply means nothing came back. Each reply is judged against [a written rubric](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/progress-tracker/JUDGING.md) by one model and checked by a second; where they disagree the thread is reread and settled. Every verdict and the quote behind it are in [docs/progress-tracker](https://github.com/new-usemame/Calibre-Web-NextGen/tree/main/docs/progress-tracker). Replies on Discord and Reddit are not counted.
+
+<details><summary>The numbers by month</summary>
+
+| Month | PRs opened | PRs closed | Open, daily average | Happy | Not fixed | No reply |
+|---|---:|---:|---:|---:|---:|---:|
+| May 2026 | 270 | 266 | 2 | 38 | 16 | 169 |
+| Jun 2026 | 168 | 168 | 4 | 32 | 13 | 26 |
+| Jul 2026 | 359 | 362 | 3 | 107 | 26 | 70 |
+| Aug 2026 | 578 | 573 | 11 | 35 | 14 | 71 |
+| Sep 2026 | 224 | 218 | 12 | 23 | 4 | 33 |
+| Oct 2026 | 204 | 174 | 29 | 15 | 6 | 59 |
+
+Regenerate with `python3 scripts/progress_tracker.py fetch`, then `queue`, judge the new replies, `apply` and `render`.
+
+</details>
+<!-- progress-tracker:end -->
 
 ---
 

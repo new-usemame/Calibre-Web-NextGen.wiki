@@ -6,7 +6,7 @@ Calibre-Web-NextGen ships as a single Docker image:
 ghcr.io/new-usemame/calibre-web-nextgen:latest
 ```
 
-It's a drop-in for the standard Calibre-Web-Automated (CWA) image. **Switching keeps everything** — your books, users, settings, shelves and the Read checkmarks you've set all live in the folders you mount into the container (`/config` and `/calibre-library`), not inside the image. Nothing is converted or deleted, and you can go back to your old image with the same one-line change in reverse.
+It's a drop-in for the standard Calibre-Web-Automated (CWA) image. **Switching keeps everything**: your books, users, settings, shelves and the Read checkmarks you've set all live in the folders you mount into the container (`/config` and `/calibre-library`), not inside the image. Nothing is converted or deleted, and you can go back to your old image with the same one-line change in reverse.
 
 For the shortest possible path, see **[[Quick Start]]**. Coming from another image? See **[[Migrating]]**.
 
@@ -14,7 +14,7 @@ For the shortest possible path, see **[[Quick Start]]**. Coming from another ima
 
 ## Not using a terminal? Pick your platform
 
-Every guide covers both a **fresh install** and **switching from stock CWA**, and tells you how to **update** later on that platform (on most NAS GUIs a "restart" does **not** pull a new image — you have to re-pull, and each guide shows exactly how).
+Every guide covers both a **fresh install** and **switching from stock CWA**, and tells you how to **update** later on that platform (on most NAS GUIs a "restart" does **not** pull a new image, so you have to re-pull; each guide shows exactly how).
 
 | You run Docker through… | Guide |
 |---|---|
@@ -30,7 +30,7 @@ Every guide covers both a **fresh install** and **switching from stock CWA**, an
 
 ## Full Docker Compose setup
 
-A more complete compose file, with each option documented:
+A fuller compose file, with a comment on each option:
 
 ```yaml
 services:
@@ -38,55 +38,55 @@ services:
     image: ghcr.io/new-usemame/calibre-web-nextgen:latest
     container_name: calibre-web
     environment:
-      # Match your host user/group so files in your library
-      # are writable from both the container and the host.
+      # Match your host user and group (run `id` to see them) so the
+      # container and the host can both write to your library.
       - PUID=1000
       - PGID=1000
 
       # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
       - TZ=America/New_York
 
-      # Override the in-container port if you need to.
-      # If set below 1024, also uncomment cap_add below.
+      # Port inside the container. If you set it below 1024,
+      # also uncomment cap_add below.
       - CWA_PORT_OVERRIDE=8083
 
-      # Set this if your /config or /calibre-library volumes are
-      # on an NFS or SMB share. See "Network shares" below.
+      # Set to true if /config or /calibre-library is on an NFS or
+      # SMB share. See "Network shares" below.
       - NETWORK_SHARE_MODE=false
 
-      # If you sit behind multiple proxies (e.g. Cloudflare Tunnel
-      # then nginx then CWA), set this to the total proxy count so
-      # session protection sees the right client IP. Default 1.
+      # How many proxies sit in front of the container (for example
+      # Cloudflare Tunnel, then nginx), so session protection sees
+      # the real client IP. Default 1.
       - TRUSTED_PROXY_COUNT=1
 
-      # Optional: Hardcover API token for the Hardcover metadata
-      # provider. Free; sign up at https://hardcover.app/account/api
+      # Optional: token for the Hardcover metadata provider.
+      # Free at https://hardcover.app/account/api
       # - HARDCOVER_TOKEN=eyJhbGciOiJIUzI1NiI...
 
-      # Optional: your own ComicVine API key. ComicVine works without
-      # one, on a key shared by every install, so it can hit the rate
-      # limit. Free; sign up at https://comicvine.gamespot.com/api/
+      # Optional: your own ComicVine API key. Without one, ComicVine
+      # uses a key shared by every install and can hit its rate limit.
+      # Free at https://comicvine.gamespot.com/api/
       # - COMICVINE_API_KEY=...
 
-      # Optional: override paths inside the container. The matching
-      # volume targets below must use the same paths.
+      # Optional: paths inside the container. The volume targets
+      # below must use the same paths.
       # - CWA_INGEST_FOLDER=/cwa-book-ingest
       # - CWA_CALIBRE_LIBRARY_DIR=/calibre-library
       # - CWA_TMP_CONVERSION_DIR=/config/.cwa_conversion_tmp
 
     volumes:
-      # Settings, user database, logs. Empty folder for new installs;
-      # for existing CWA users, point at your existing /config.
+      # Settings, user database, logs. New install: an empty folder.
+      # Coming from CWA: your existing /config.
       - /path/to/config:/config
 
-      # Your Calibre library. New install? Use an empty folder and
-      # CWA will set one up. Existing user? Point at the folder
-      # containing your metadata.db.
+      # Your Calibre library. New install: an empty folder, and CWNG
+      # creates a library in it. Existing library: the folder that
+      # holds metadata.db.
       - /path/to/library:/calibre-library
 
       # Drop new books here to import them. WARNING: files in this
-      # folder are DELETED after processing. Don't point this at a
-      # folder you also use as long-term storage.
+      # folder are DELETED after processing. Never point it at a
+      # folder you also use for long-term storage.
       - /path/to/ingest:/cwa-book-ingest
 
       # Optional: bind your existing Calibre plugins folder
@@ -104,18 +104,35 @@ services:
 
 ### What goes in each volume
 
-| Volume | What it is | Notes |
+| Volume | What it holds | Notes |
 |---|---|---|
-| `/config` | App settings, user accounts, OAuth tokens, KOReader sync state, logs | Empty folder for new installs. Carries over from CWA verbatim. |
-| `/calibre-library` | Books and Calibre's `metadata.db` | If empty, CWA creates a fresh library. If multiple `metadata.db` files exist inside, CWA picks the largest. |
-| `/cwa-book-ingest` | Drop zone for new books | Files here are **deleted** after processing. Don't park books here long-term. |
+| `/config` | App settings, user accounts, OAuth tokens, KOReader sync state, logs | Empty folder for a new install. Carries over from CWA as is. |
+| `/calibre-library` | Your books and Calibre's `metadata.db` | If it's empty, CWNG creates a new library. If it holds several `metadata.db` files, CWNG uses the largest. |
+| `/cwa-book-ingest` | Drop zone for new books | Files here are **deleted** after processing. Don't keep books here. |
 
-> Don't nest the binds. All three should be separate top-level folders. Putting `ingest` inside `library` produces recursive ingest behavior.
+Keep all three as separate top-level folders. Nesting `ingest` inside `library` makes ingest run recursively.
+
+Packaging CWNG outside Docker, as a distro package or a systemd service? [Runtime path overrides for packagers](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/runtime-paths.md) covers the path variables and `dirs.json`.
+
+### Running with Podman
+
+The image is a standard OCI image, so Podman runs it unchanged:
+
+```bash
+podman run -d --name calibre-web \
+  -e PUID=1000 -e PGID=1000 -e TZ=America/New_York \
+  -p 8083:8083 \
+  -v /path/to/config:/config \
+  -v /path/to/library:/calibre-library \
+  -v /path/to/ingest:/cwa-book-ingest \
+  ghcr.io/new-usemame/calibre-web-nextgen:latest
+```
+
+Rootless Podman remaps user IDs, so if the container can't write to your volumes, add `--userns=keep-id` or run it rootful. Podman also has its own automatic updates with rollback (`podman auto-update`). A step-by-step guide will follow once this recipe has been verified against the image.
 
 ## Runtime path overrides for packagers
 
-Bare-metal and distro packages can configure all three runtime paths from the
-process environment instead of editing `dirs.json` inside the installation:
+Bare-metal installs and distro packages can set all three runtime paths from the process environment instead of editing `dirs.json` inside the installation:
 
 | Environment variable | `dirs.json` fallback | Compiled-in default |
 |---|---|---|
@@ -123,18 +140,9 @@ process environment instead of editing `dirs.json` inside the installation:
 | `CWA_CALIBRE_LIBRARY_DIR` | `calibre_library_dir` | `/calibre-library` |
 | `CWA_TMP_CONVERSION_DIR` | `tmp_conversion_dir` | `/config/.cwa_conversion_tmp` |
 
-Each non-blank environment value wins for its key. If it is unset or blank,
-CWNG reads that key from the file selected by `CWA_DIRS_JSON`; a missing or
-malformed file, a non-object document, or a null/blank value falls back to the
-compiled-in default. Existing hand-edited `dirs.json` files therefore remain
-supported.
+A non-blank environment value wins for its key. If the variable is unset or blank, CWNG reads that key from the file named by `CWA_DIRS_JSON`. A missing or malformed file, a document that isn't an object, or a null or blank value falls back to the compiled-in default, so existing hand-edited `dirs.json` files keep working.
 
-Runtime path values are trimmed and lexically normalized, and must be absolute,
-non-root paths without a `..` component. Repeated separators, `.` components,
-and trailing separators are collapsed without resolving symlinks. A non-blank
-environment or `dirs.json` value that violates that contract stops the affected
-startup service instead of letting an unsafe path reach file watchers or
-recursive ownership operations.
+Path values are trimmed and lexically normalized. Each must be an absolute, non-root path with no `..` component. Repeated separators, `.` components and trailing separators are collapsed without resolving symlinks. A non-blank environment or `dirs.json` value that breaks these rules stops the affected startup service, so an unsafe path never reaches the file watchers or the recursive ownership fix.
 
 For example, a systemd unit can load a packager-owned file:
 
@@ -149,9 +157,8 @@ CWA_CALIBRE_LIBRARY_DIR=/srv/calibre/library
 CWA_TMP_CONVERSION_DIR=/var/cache/calibre-web-nextgen/conversion
 ```
 
-When `CWA_CALIBRE_LIBRARY_DIR` is set, it is authoritative. Automatic library
-discovery will leave `dirs.json` unchanged; if discovery finds a different
-library, startup stops and reports both paths so the environment file can be
-corrected.
+When `CWA_CALIBRE_LIBRARY_DIR` is set, it is authoritative. Automatic library discovery leaves `dirs.json` unchanged, and if discovery finds a different library, startup stops and reports both paths so you can correct the environment file.
+
+In Docker, the same three variables appear, commented out, in the [full Docker Compose setup](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/README.md#full-docker-compose-setup). The volume targets must use the same paths.
 
 **Next:** **[[First Run]]** → **[[Updating]]**.

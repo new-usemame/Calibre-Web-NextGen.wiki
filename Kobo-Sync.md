@@ -1,64 +1,43 @@
 # Kobo Sync
 
-Read your CWA library on a Kobo e-reader, with reading progress syncing both ways. Sync runs against your own server, so your library never leaves your network.
+Read your library on a Kobo e-reader, with reading progress syncing both ways. Sync runs against your own server, so your library never leaves your network.
 
 1. In Admin → Edit Basic Configuration, turn on **Enable Kobo sync**.
 2. Open your user page (Admin → Users → your user, or your own profile) and click **Create/View** next to **Kobo Sync Token**. The dialog shows the exact `api_endpoint=` line for your account.
-3. Plug the Kobo into a computer over USB and open `.kobo/Kobo/Kobo eReader.conf` in a text editor. Add or replace the `api_endpoint=` line with the one from the dialog, save, and eject the device cleanly.
-4. On the Kobo, sync. Books on your Kobo Sync shelves appear on the device, and progress flows back to CWA.
+3. Connect the Kobo to a computer over USB and open `.kobo/Kobo/Kobo eReader.conf` in a text editor. Add or replace the `api_endpoint=` line with the one from the dialog, save, and eject the device cleanly.
+4. Sync on the Kobo. Books on your Kobo Sync shelves appear on the device, and progress flows back to CWNG.
 
-> ### ℹ️ Where your highlights travel, and how to check
->
-> `api_endpoint` routes **library sync**. Your **highlights and notes** travel over a separate
-> reading-services channel governed by a different key, `reading_services_host`.
->
-> **You should not normally need to touch that key.** CWA advertises the right value during sync
-> initialization, and a device that performs a full initialization against your server adopts it on
-> its own. That is the supported path.
->
-> 🚨 **Do not hand-edit `reading_services_host` in the conf file.** Doing so has been measured to
-> break syncing outright on at least one device — a Kobo Clara BW on firmware 4.42.23291 began
-> failing every sync with `FailedSync / WebRequestErr`, and recovered only when the key was set back
-> to `readingservices.kobo.com`. A Kobo Libra Colour on 4.45.23697 is unaffected and routes
-> annotations through CWA happily, so this is **not** universal — but we cannot yet predict which
-> devices tolerate it, and the failure leaves you with a reader that will not sync and no obvious
-> cause.
->
-> **If your sync has already broken after editing that key:** set `reading_services_host` back to
-> `readingservices.kobo.com`, save, eject cleanly, and sync again.
->
-> **To see whether annotations are reaching CWA**, make a highlight on the device, sync, and watch:
->
-> ```bash
-> docker logs -f calibre-web 2>&1 | grep -iE "annotations|reading services"
-> ```
->
-> Silence means your highlights are going to Kobo's servers rather than yours. The safe way to
-> change that is to get the device to perform a **full initialization** against CWA — re-generate
-> the Kobo Sync Token and re-pair — rather than editing the key by hand.
->
-> This matters because CWA's protection against a Kobo deleting its own highlights after a sync
-> (upstream [calibre-web#2610](https://github.com/janeczku/calibre-web/issues/2610)) works by
-> answering that channel, and it cannot protect a request it never receives. Until the device is
-> routing annotations through CWA, treat highlights made on it as device-only and back them up.
-
-To confirm the device is reaching your server, watch the logs while you sync — you should see requests to `/kobo/<token>/v1/...`:
+To choose which shelves reach the device, see [Choosing which books go to your Kobo](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/kobo-shelves.md). To confirm the device is reaching your server, watch for requests to `/kobo/<token>/v1/...` while it syncs:
 
 ```bash
 docker logs -f calibre-web 2>&1 | grep /kobo/
 ```
 
-**Behind a reverse proxy (nginx, Nginx Proxy Manager, Caddy, Cloudflare Tunnel)**
+> **Don't hand-edit `reading_services_host` in the conf file.** `api_endpoint` routes library sync. Highlights and notes travel over a separate reading-services channel set by `reading_services_host`. CWNG advertises the right value during sync initialization, and a device that does a full initialization against your server adopts it on its own.
+>
+> A hand edit has been measured to break syncing outright. A Kobo Clara BW on firmware 4.42.23291 failed every sync with `FailedSync / WebRequestErr` until the key went back to `readingservices.kobo.com`. A Kobo Libra Colour on 4.45.23697 is unaffected and routes annotations through CWNG, but there's no way yet to predict which devices tolerate the edit, and a device that fails can't sync and shows no obvious cause.
+>
+> **If sync broke after you edited that key**, set `reading_services_host` back to `readingservices.kobo.com`, save, eject cleanly and sync again.
+>
+> **To see whether highlights reach CWNG**, make one on the device, sync, and watch:
+>
+> ```bash
+> docker logs -f calibre-web 2>&1 | grep -iE "annotations|reading services"
+> ```
+>
+> Silence means your highlights are going to Kobo's servers instead of yours. To change that safely, regenerate the Kobo Sync Token and re-pair so the device does a full initialization against CWNG. This matters because CWNG's protection against a Kobo deleting its own highlights after a sync (upstream [calibre-web#2610](https://github.com/janeczku/calibre-web/issues/2610)) works by answering that channel, and it can't protect a request it never receives. Until a device routes annotations through CWNG, treat highlights made on it as device-only and back them up.
 
-Kobo devices sync over HTTPS, so the `api_endpoint` has to be your public `https://` address. Put a proxy with a valid certificate in front and point it at the container's plain HTTP port:
+#### Behind a reverse proxy
 
-- Proxy target is `http://<container-host>:8083`. The proxy terminates TLS on 443; the connection from the proxy to CWA stays HTTP. WebSocket support is not needed for Kobo sync.
-- Generate the token while visiting CWA through the HTTPS address, so the `api_endpoint=` line the dialog shows already carries your public hostname.
+Kobo devices sync over HTTPS, so `api_endpoint` has to be your public `https://` address. Put a proxy with a valid certificate (nginx, Nginx Proxy Manager, Caddy or Cloudflare Tunnel) in front and point it at the container's plain HTTP port:
+
+- The proxy target is `http://<container-host>:8083`. The proxy terminates TLS on 443, and the hop from the proxy to CWNG stays HTTP. Kobo sync doesn't need WebSocket support.
+- Generate the token while visiting CWNG through the HTTPS address, so the `api_endpoint=` line in the dialog already carries your public hostname.
 - If you stack proxies (for example Cloudflare Tunnel in front of nginx), set [`TRUSTED_PROXY_COUNT`](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Configuration#reverse-proxy--cloudflare-tunnel) to the number of proxies.
 
-**nginx buffer sizes (important for Kobo sync)**
+#### nginx buffer sizes
 
-Kobo's `/v1/library/sync` response carries large headers (auth, sync tokens, library state). Nginx's default `proxy_buffer_size` (4 KB) and `proxy_buffers` (8 × 4 KB) are too small; the response is silently dropped before it reaches the device, and the Kobo shows *"Sync failed, please try again"* with **no error in the CWA log**. The nginx error log shows `upstream sent too big header while reading response header from upstream`. Add these to the `location /` block proxying CWA:
+Kobo's `/v1/library/sync` response carries large headers (auth, sync tokens, library state), and nginx's default `proxy_buffer_size` (4 KB) and `proxy_buffers` (8 × 4 KB) are too small for them. nginx silently drops the response before it reaches the device: the Kobo shows *"Sync failed, please try again"*, the CWNG log shows no error, and the nginx error log shows `upstream sent too big header while reading response header from upstream`. Add these to the `location` block that proxies CWNG, then reload nginx:
 
 ```nginx
 proxy_buffer_size       32k;
@@ -66,15 +45,13 @@ proxy_buffers           4 32k;
 proxy_busy_buffers_size 64k;
 ```
 
-(Larger libraries may need `128k / 4 256k / 256k`.) Reload nginx after the change. On Synology DSM, the built-in reverse-proxy GUI doesn't expose these directives — drop a custom config at `/etc/nginx/conf.d/http.calibre_web.conf` that mirrors the DSM entry plus the buffer lines, then disable the DSM entry. DSM rewrites `nginx.conf` on reboot, so a Task Scheduler boot-event job that runs `nginx -s reload` reapplies the custom file. Nginx Proxy Manager users: add the three lines under the proxy host's *Advanced* tab.
+Larger libraries may need `128k`, `4 256k` and `256k`. In Nginx Proxy Manager, add the three lines under the proxy host's *Advanced* tab. Synology DSM's reverse-proxy screen doesn't expose these directives: drop a custom config at `/etc/nginx/conf.d/http.calibre_web.conf` that mirrors the DSM entry plus the buffer lines, then disable the DSM entry. DSM rewrites `nginx.conf` on reboot, so add a Task Scheduler boot-up job that runs `nginx -s reload` to reapply the custom file. [`examples/nginx-reverse-proxy.conf`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/examples/nginx-reverse-proxy.conf) is a complete reference.
 
-See [`examples/nginx-reverse-proxy.conf`](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/examples/nginx-reverse-proxy.conf) for a complete reference snippet.
+#### If you keep a Kobo account signed in
 
-**If you keep a Kobo account signed in**
+Signing in to a Kobo account, or a factory reset, can rewrite the `api_endpoint=` line back to Kobo's own server, which sends sync to Kobo instead of your library. After signing in, re-check the line over USB and set it back if it changed. Many sideloaded setups stay signed out so the device stops resetting the endpoint.
 
-Signing into a Kobo account, or doing a factory reset, can rewrite the `api_endpoint=` line back to Kobo's own server, which sends sync to Kobo instead of your library. After signing in, re-check the conf line over USB and set it back if it changed. Many sideloaded setups sign out of the Kobo account so the device stops resetting the endpoint.
-
-To keep the Kobo Store and your library working at the same time, turn on **Proxy unknown requests to Kobo Store** in Admin → Edit Basic Configuration. With it off (the default), any request CWA doesn't recognize gets an empty response — fine for a sideload-only device, but store features won't load.
+To use the Kobo Store and your library at the same time, turn on **Proxy unknown requests to Kobo Store** in Admin → Edit Basic Configuration. With it off (the default), CWNG answers any request it doesn't recognize with an empty response. That's fine for a sideload-only device, but store features won't load.
 
 ---
 
