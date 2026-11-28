@@ -69,15 +69,15 @@ See **[[Differences from Upstream]]** for what still behaves differently from CW
 <!-- progress-tracker:start (regenerate with scripts/progress_tracker.py; do not hand-edit) -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-throughput-dark.svg">
-  <img alt="Pull request throughput: 59 open, 1,926 closed since May 2026." src="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-throughput-light.svg" width="100%">
+  <img alt="Pull request throughput: 24 open, 2,024 closed since May 2026." src="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-throughput-light.svg" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-outcomes-dark.svg">
-  <img alt="Fix outcomes by week: 281 happy, 83 not fixed, 474 no reply." src="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-outcomes-light.svg" width="100%">
+  <img alt="Fix outcomes by week: 290 happy, 85 not fixed, 539 no reply." src="https://github.com/new-usemame/Calibre-Web-NextGen/raw/main/README_images/progress-outcomes-light.svg" width="100%">
 </picture>
 
-On November 15, 2026, 59 pull requests were open and 1,926 closed, 1,752 of them merged. Of 838 fixes delivered to a person, 34% heard back happy, 10% not fixed and 57% got no reply. When someone did answer, the answer was happy 77% of the time.
+On November 28, 2026, 24 pull requests were open and 2,024 closed, 1,846 of them merged. Of 914 fixes delivered to a person, 32% heard back happy, 9% not fixed and 59% got no reply. When someone did answer, the answer was happy 77% of the time. 10 replies wait to be judged and are left out.
 
 A fix is one moment someone was told their problem was dealt with: a fix PR merged for their issue, their issue closed as done, their own PR merged or closed, or our note on an upstream CWA or Calibre-Web thread pointing them to a fix here. Happy means they then said it works or were content with it. Not fixed means they reopened it, said it is still broken in whole or part, or were unhappy with how it went, and every close in a close-and-reopen cycle counts. No reply means nothing came back. Each reply is judged against [a written rubric](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/docs/progress-tracker/JUDGING.md) by one model and checked by a second; where they disagree the thread is reread and settled. Every verdict and the quote behind it are in [docs/progress-tracker](https://github.com/new-usemame/Calibre-Web-NextGen/tree/main/docs/progress-tracker). Replies on Discord and Reddit are not counted.
 
@@ -90,8 +90,8 @@ A fix is one moment someone was told their problem was dealt with: a fix PR merg
 | Jul 2026 | 359 | 362 | 3 | 107 | 26 | 70 |
 | Aug 2026 | 578 | 573 | 11 | 35 | 14 | 71 |
 | Sep 2026 | 224 | 218 | 12 | 23 | 5 | 32 |
-| Oct 2026 | 279 | 241 | 35 | 37 | 5 | 73 |
-| Nov 2026 | 107 | 98 | 56 | 9 | 4 | 33 |
+| Oct 2026 | 279 | 241 | 35 | 38 | 5 | 71 |
+| Nov 2026 | 170 | 196 | 44 | 17 | 6 | 100 |
 
 Regenerate with `python3 scripts/progress_tracker.py fetch`, then `queue`, judge the new replies, `apply` and `render`.
 

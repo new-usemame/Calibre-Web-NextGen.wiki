@@ -157,8 +157,54 @@ CWA_CALIBRE_LIBRARY_DIR=/srv/calibre/library
 CWA_TMP_CONVERSION_DIR=/var/cache/calibre-web-nextgen/conversion
 ```
 
+`CWA_PROCESSED_BOOKS_DIR` moves the retained originals, failed imports and backup archives (default: `processed_books` in the config dir) somewhere else, such as a larger disk. It follows the same path rules and has no `dirs.json` key.
+
 When `CWA_CALIBRE_LIBRARY_DIR` is set, it is authoritative. Automatic library discovery leaves `dirs.json` unchanged, and if discovery finds a different library, startup stops and reports both paths so you can correct the environment file.
 
 In Docker, the same three variables appear, commented out, in the [full Docker Compose setup](https://github.com/new-usemame/Calibre-Web-NextGen/blob/main/README.md#full-docker-compose-setup). The volume targets must use the same paths.
+
+## NixOS
+
+The NixOS channel is community-maintained: the Docker image is the supported
+install, and @BeatLink is the contact for NixOS questions and issues.
+
+The repository is a Nix flake with a package and a NixOS module that runs the
+web app and its background services as systemd units:
+
+```nix
+{
+  inputs.calibre-web-nextgen.url = "github:new-usemame/Calibre-Web-NextGen";
+
+  outputs = { nixpkgs, calibre-web-nextgen, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      modules = [
+        calibre-web-nextgen.nixosModules.default
+        {
+          services.calibre-web-nextgen = {
+            enable = true;
+            libraryDir = "/srv/books/library";
+            ingestDir = "/srv/books/ingest";
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+State lives in `/var/lib/calibre-web-nextgen` (`configDir`). The library and
+ingest folders must already exist and be writable by the service user. On first
+start the service creates `app.db` and an empty library, as the container does.
+The web app listens on `127.0.0.1:8083` by default; `listenAddress`, `port`,
+`openFirewall` and `environment` cover the rest.
+
+Alongside `calibre-web-nextgen.service`, the module starts the ingest watcher,
+the metadata change detector, the nightly backup zipper, the cover-preview cache
+sweeper and the KOReader checksum backfill as `calibre-web-nextgen-*` units,
+from the same `scripts/services` bodies the container runs.
+
+`nix build` builds the package, `nix run` starts it with state in
+`~/.calibre-web-automated`, and `nix flake check` runs a NixOS VM test of the
+module.
 
 **Next:** **[[First Run]]** → **[[Updating]]**.
