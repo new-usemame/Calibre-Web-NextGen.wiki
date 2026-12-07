@@ -2,7 +2,13 @@
 
 ## From upstream CWA
 
-Change the `image:` line to `ghcr.io/new-usemame/calibre-web-nextgen:latest` and run `docker compose pull && docker compose up -d`, as in [Switch from upstream CWA](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Home). Settings, users, OAuth tokens and KOReader sync state are preserved. The data format is identical, so reverting is the same one-line change in reverse.
+Follow [Switch from upstream CWA](https://github.com/new-usemame/Calibre-Web-NextGen/wiki/Home) to back up your volumes and change the image. See [Returning to CWA](#returning-to-cwa) if you need to restore the previous installation.
+
+## Returning to CWA
+
+Stop NextGen. Restore the pre-switch backups to separate folders, then point your original CWA configuration at those folders and start CWA with the saved image or digest. Keep the NextGen volumes as a copy of your newer data. Books and changes made after the backup will be absent from the restored CWA instance.
+
+NextGen renames the Kobo annotation table and moves Hardcover sync state to a separate table. A rollback needs the original database and library backup as well as the original image.
 
 ## From stock Calibre-Web
 
